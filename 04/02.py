@@ -17,5 +17,3 @@ for pituus in range(1, len(koodi) +1):
     else:
         print(f"Kaikkien koodien vähimpien tulostusnaputusten summa on {pituus}")
         break
-
-
