@@ -1,6 +1,3 @@
-import re
-import itertools
-
 with open("input.txt") as f:
     napit = f.readline().strip()[1:-1].split("] [")
 
@@ -26,13 +23,19 @@ def paina(luku: int, nappi: str) -> int:
     else:
         return luku
 
-kokeiltavat = [0]
-kalutut = []
+kokeiltavat = {0}
+kalutut = set()
 tulokset = set()
-for painallukset in itertools.product(napit, repeat=3):
-    luku = 0
-    for nappi in painallukset:
-        luku = paina(luku, nappi)
-    tulokset.add(luku)
+uudet = {0}
 
-print(f"Kaikkien mahdollisten aikojen summa on {sum(tulokset)}")
+while len(uudet) > 0:
+    uudet = set()
+    for luku in kokeiltavat:
+        for nappi in napit:
+            tulos = paina(luku, nappi)
+            if tulos not in tulokset:
+                tulokset.add(tulos)
+                uudet.add(tulos)
+    kokeiltavat = uudet
+
+print(f"Kaikkien mahdollisten tulosten summa on {sum(tulokset)}")
