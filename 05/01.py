@@ -1,4 +1,3 @@
-import re
 import itertools
 
 with open("input.txt") as f:
