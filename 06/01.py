@@ -13,46 +13,13 @@ with open("alku.txt") as f:
                 yhteydet[jama].add(eka)
 
 kulmat = [y for y in yhteydet if len(yhteydet[y]) == 2]
-ekasta_kulmasta = list(yhteydet[kulmat[0]])
-kartta = [[kulmat[0]], [ekasta_kulmasta[0]]]
-kaytetyt = {kulmat[0], ekasta_kulmasta[0]}
-y = 0
-rivi_alla = True
-kasvaa_oikealle = True
+reunat = {y for y in yhteydet if len(yhteydet[y]) == 3}.union(kulmat)
 
+kartta = [[kulmat[0]]]
+kaytetyt = {kulmat[0]}
+reunat.remove(kulmat[0])
+
+alut = list(yhteydet[kulmat[0]])
+kartta[0].append(alut[0])
+kartta.append([alut[1]])
 print(kartta)
-while len(kaytetyt) < len(yhteydet):
-    x = 0
-    while kasvaa_oikealle:
-        kasvaa_oikealle = False
-        for l in yhteydet[kartta[y][x]]:
-            if l in kaytetyt:
-                pass
-            elif rivi_alla and x > 0 and l in yhteydet[kartta[y+1][x-1]]:
-                kartta[y+1].append(l)
-                kaytetyt.add(l)
-            else:
-                kartta[y].append(l)
-                kaytetyt.add(l)
-                kasvaa_oikealle = True
-    if kasvaa_oikealle:
-        x += 1
-    print(kartta)
-
-    if rivi_alla:
-        y += 1    
-        rivi_alla = False
-    for l in yhteydet[kartta[y][0]]:
-        if l in kaytetyt or l in yhteydet[kartta[y-1][1]]:
-            pass
-        else:
-            kartta.append([l])
-            kaytetyt.add(l)
-            kasvaa_oikealle = True
-            rivi_alla = True
-            
-
-    
-    print(kartta)
-
-
