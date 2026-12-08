@@ -1,5 +1,5 @@
 yhteydet = {}
-with open("alku.txt") as f:
+with open("input.txt") as f:
     for r in f:
         eka, loput = r.strip().split("-")
         if eka not in yhteydet:
@@ -21,25 +21,53 @@ rivi_alla = True
 kasvaa_oikealle = True
 
 print(kartta)
-while len(kaytetyt) < len(yhteydet):
-    x = 0
-    while kasvaa_oikealle:
-        kasvaa_oikealle = False
-        for l in yhteydet[kartta[y][x]]:
-            if l in kaytetyt:
-                pass
-            elif rivi_alla and x > 0 and l in yhteydet[kartta[y+1][x-1]]:
-                kartta[y+1].append(l)
-                kaytetyt.add(l)
-            else:
+x = 0
+while kasvaa_oikealle:
+    kasvaa_oikealle = False
+    for l in yhteydet[kartta[y][x]]:
+        if l in kaytetyt:
+            pass
+        elif rivi_alla and x > 0 and l in yhteydet[kartta[y+1][x-1]]:
+            kartta[y+1].append(l)
+        else:
+            kartta[y].append(l)
+            kaytetyt.add(l)
+            kasvaa_oikealle = True
+    if kasvaa_oikealle:
+        x += 1
+
+kartta[1] = kartta[1][:1]
+print(kartta)
+y = 1
+x = 0
+kasvaa_oikealle = True
+rivi_alla = False
+
+while kasvaa_oikealle:
+    kasvaa_oikealle = False
+    for l in yhteydet:  
+        if l in kaytetyt:
+            pass
+        elif x == 0:
+            if l in yhteydet[kartta[y-1][x+1]]:
                 kartta[y].append(l)
                 kaytetyt.add(l)
                 kasvaa_oikealle = True
-        if kasvaa_oikealle:
-            x += 1
-    print(kartta)
-
-kartta[1] = kartta[1][:1]
-
-
-
+            elif not rivi_alla:
+                kartta.append([l])
+                kaytetyt.add(l)
+                rivi_alla = True
+            else:
+                raise KeyError("Tänne ei pitäisi päästä, rivin alussa")
+        elif rivi_alla and l in yhteydet[kartta[y+1][x-1]]:
+            kartta[y+1].append(l)
+            kaytetyt.add(l)
+        elif x < len(kartta[y-1]) - 1 and l in yhteydet[kartta[y-1][x+1]]:
+            kartta[y].append(l)
+            kaytetyt.add(l)
+            kasvaa_oikealle = True
+        else:
+            raise KeyError("Täällä ei pitäisi olla, edetään vaakaan")
+        x += 1
+        
+    
