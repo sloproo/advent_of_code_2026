@@ -1,73 +1,87 @@
-yhteydet = {}
-with open("input.txt") as f:
-    for r in f:
-        eka, loput = r.strip().split("-")
-        if eka not in yhteydet:
-            yhteydet[eka] = set(loput.split(","))
-        else:
-            yhteydet[eka] = yhteydet[eka].union(set(loput.split(",")))
-        for jama in loput.split(","):
-            if jama not in yhteydet:
-                yhteydet[jama] = {eka}
-            else:
-                yhteydet[jama].add(eka)
+class Johdot:
 
-kulmat = [y for y in yhteydet if len(yhteydet[y]) == 2]
-ekasta_kulmasta = list(yhteydet[kulmat[0]])
-kartta = [[kulmat[0]], [ekasta_kulmasta[0]]]
-kaytetyt = {kulmat[0], ekasta_kulmasta[0]}
-y = 0
-rivi_alla = True
-kasvaa_oikealle = True
-
-print(kartta)
-x = 0
-while kasvaa_oikealle:
-    kasvaa_oikealle = False
-    for l in yhteydet[kartta[y][x]]:
-        if l in kaytetyt:
-            pass
-        elif rivi_alla and x > 0 and l in yhteydet[kartta[y+1][x-1]]:
-            kartta[y+1].append(l)
-        else:
-            kartta[y].append(l)
-            kaytetyt.add(l)
-            kasvaa_oikealle = True
-    if kasvaa_oikealle:
-        x += 1
-
-kartta[1] = kartta[1][:1]
-print(kartta)
-y = 1
-x = 0
-kasvaa_oikealle = True
-rivi_alla = False
-
-while kasvaa_oikealle:
-    kasvaa_oikealle = False
-    for l in yhteydet:  
-        if l in kaytetyt:
-            pass
-        elif x == 0:
-            if l in yhteydet[kartta[y-1][x+1]]:
-                kartta[y].append(l)
-                kaytetyt.add(l)
-                kasvaa_oikealle = True
-            elif not rivi_alla:
-                kartta.append([l])
-                kaytetyt.add(l)
-                rivi_alla = True
-            else:
-                raise KeyError("Tänne ei pitäisi päästä, rivin alussa")
-        elif rivi_alla and l in yhteydet[kartta[y+1][x-1]]:
-            kartta[y+1].append(l)
-            kaytetyt.add(l)
-        elif x < len(kartta[y-1]) - 1 and l in yhteydet[kartta[y-1][x+1]]:
-            kartta[y].append(l)
-            kaytetyt.add(l)
-            kasvaa_oikealle = True
-        else:
-            raise KeyError("Täällä ei pitäisi olla, edetään vaakaan")
-        x += 1
+    def __init__(self, tiedosto: str) -> None:
+        self.valmis = False
+        self.yhteydet = {} 
+        with open("input.txt") as tiedosto:
+            for r in tiedosto:
+                eka, loput = r.strip().split("-")
+                if eka not in self.yhteydet:
+                    self.yhteydet[eka] = set(loput.split(","))
+                else:
+                    self.yhteydet[eka] = self.yhteydet[eka].union(set(loput.split(",")))
+                for jama in loput.split(","):
+                    if jama not in self.yhteydet:
+                        self.yhteydet[jama] = {eka}
+                    else:
+                        self.yhteydet[jama].add(eka)
         
-    
+
+        self.kulmat = [y for y in self.yhteydet if len(self.yhteydet[y]) == 2]
+        ekasta_kulmasta = list(self.yhteydet[self.kulmat[0]])
+        self.kartta = [[self.kulmat[0], ekasta_kulmasta[0]], [ekasta_kulmasta[1]]]
+        self.kaytetyt = {self.kulmat[0], ekasta_kulmasta[0], ekasta_kulmasta[1]}
+        print(self.kartta)
+
+    def lisaa_naapurit(self, y: int, x: int):
+        viereiset = self.yhteydet[self.kartta[y][x]]
+        ylarivi = True if y == 0  else False
+        alarivi = True if y != 0 and len(self.yhteydet[self.kartta[y][0]]) == 2 else False
+        vasen_reuna = True if x == 0 else False
+        if len(self.kartta) -1 == y and not alarivi:
+            for l in self.yhteydet[self.kartta[y][0]]:
+                if l in self.kaytetyt:
+                    continue
+                elif l not in self.yhteydet[self.kartta[y-1][x+1]]:
+                    self.kartta.append([l])
+                    self.kaytetyt.add(l)
+
+        if ylarivi == True:
+            oikea_reuna = True if not vasen_reuna and len(viereiset) == 2 else False
+        else:
+            oikea_reuna = True if x == len(self.kartta[y-1]) - 1 else False
+        for l in viereiset:
+            if l in self.kaytetyt:
+                continue
+            if alarivi:
+                self.kartta[y].append(l)
+                self.kaytetyt.add(l)
+                self.valmis = True
+                break
+            elif ylarivi:
+                if l in self.yhteydet[self.kartta[y+1][-1]]:
+                    self.kartta[y+1].append(l)
+                else:
+                    self.kartta[y].append(l)
+                self.kaytetyt.add(l)
+            else:
+                if oikea_reuna:
+                    self.kartta[y+1].append(l)
+                elif vasen_reuna:
+                    if l in self.yhteydet[self.kartta[y-1][x+1]]:
+                        self.kartta[y].append(l)
+                    else:
+                        self.kartta.append([l])
+                else:
+                    if l in self.yhteydet[self.kartta[y-1][x+1]]:
+                        self.kartta[y].append(l)
+                    elif l in self.yhteydet[self.kartta[y+1][x-1]]:
+                        self.kartta[y+1].append(l)
+                    else:
+                        raise LookupError("Tänne ei olisi pitänyt välirivillä päätyä")
+                self.kaytetyt.add(l)
+
+    def tee_kartta(self):
+        while not len(self.kaytetyt) == len(self.yhteydet):
+            for y in range(len(self.kartta)):
+                x = len(self.kartta[y]) - 1
+                self.lisaa_naapurit(y, x)
+
+    def tulosta_kartta(self):
+        print(self.kartta)
+
+
+
+valot = Johdot("alku.txt")
+valot.tee_kartta()
+print(valot.kartta)
