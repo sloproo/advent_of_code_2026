@@ -3,8 +3,8 @@ class Johdot:
     def __init__(self, tiedosto: str) -> None:
         self.valmis = False
         self.yhteydet = {} 
-        with open("input.txt") as tiedosto:
-            for r in tiedosto:
+        with open(tiedosto) as f:
+            for r in f:
                 eka, loput = r.strip().split("-")
                 if eka not in self.yhteydet:
                     self.yhteydet[eka] = set(loput.split(","))
@@ -21,7 +21,6 @@ class Johdot:
         ekasta_kulmasta = list(self.yhteydet[self.kulmat[0]])
         self.kartta = [[self.kulmat[0], ekasta_kulmasta[0]], [ekasta_kulmasta[1]]]
         self.kaytetyt = {self.kulmat[0], ekasta_kulmasta[0], ekasta_kulmasta[1]}
-        print(self.kartta)
 
     def lisaa_naapurit(self, y: int, x: int):
         viereiset = self.yhteydet[self.kartta[y][x]]
@@ -71,17 +70,40 @@ class Johdot:
                         raise LookupError("Tänne ei olisi pitänyt välirivillä päätyä")
                 self.kaytetyt.add(l)
 
-    def tee_kartta(self):
-        while not len(self.kaytetyt) == len(self.yhteydet):
-            for y in range(len(self.kartta)):
-                x = len(self.kartta[y]) - 1
+    def ekat_rivit(self):
+        x, y = 0, 0
+        while True:
+            self.lisaa_naapurit(y, x)
+            if len(self.yhteydet[self.kartta[y][x]]) == 2 and x != 0:
+                break
+            x += 1
+        self.leveys = len(self.kartta[0])
+
+
+    def seuraavat_rivit(self):
+        y = 1
+        while True:
+            for x in range(self.leveys):
                 self.lisaa_naapurit(y, x)
+            if self.kartta[-1][-1] in self.kulmat:
+                break
+            y += 1
+        self.korkeus = len(self.kartta)
+
+    def keskella(self) -> str:
+        return self.kartta[self.korkeus // 2][self.leveys // 2]
+
+
+
 
     def tulosta_kartta(self):
         print(self.kartta)
 
 
 
-valot = Johdot("alku.txt")
-valot.tee_kartta()
+valot = Johdot("input.txt")
+valot.ekat_rivit()
+valot.seuraavat_rivit()
 print(valot.kartta)
+print(f"Lamppu keskimmäisessä ruudussa on numeroltaan {valot.keskella()}")
+
