@@ -99,16 +99,51 @@ class Johdot:
             for x in range(len(self.kartta[y])):
                 self.paikat[self.kartta[y][x]] = (x, y)
 
+    def pyorita(self):
+        uusi_kartta = []
+        for x in range(self.leveys):
+            uusi_kartta.append([l for l in [self.kartta[y][x] for y in range(self.korkeus -1, -1, -1)]])
+        self.kartta = uusi_kartta
+        self.hae_paikat()
+
+    def flippaa(self):
+        uusi_kartta = []
+        for y in range(self.korkeus):
+            uusi_kartta.append(self.kartta[y][::-1])
+        self.kartta = uusi_kartta
+        self.hae_paikat()
 
     def tulosta_kartta(self):
-        print(self.kartta)
+        for y in range(self.korkeus):
+            print("".join(self.kartta[y]))
+        print()
 
+    def orientoi(self) -> bool:
+        orientoitavat = {}
+        for i in [1, 2, 3, 2026]:
+            # print(f"Valon {i} paikka on {self.paikat[str(i)]}")
+            orientoitavat[i] = self.paikat[str(i)]
+        return orientoitavat[1][0] + 9 == orientoitavat[3][0] and orientoitavat[1][1] + 5 == orientoitavat[3][1]
 
 
 valot = Johdot("input.txt")
 valot.ekat_rivit()
 valot.seuraavat_rivit()
-print(valot.kartta)
 valot.hae_paikat()
-for i in range(1, 4):
-    print(f"Valon {i} paikka on {valot.paikat[str(i)]}")
+
+orientoitu = valot.orientoi()
+while not orientoitu:
+    for _ in range(4):
+        valot.pyorita()
+        orientoitu = valot.orientoi()
+        if orientoitu:
+            print("Jiihaa")
+            break
+    if orientoitu:
+        break
+    valot.flippaa()
+
+erox = 47 - valot.paikat["1"][0]
+eroy = 30 - valot.paikat["1"][1]
+maali = valot.paikat["2026"]
+print(f"2026:n sijainti on ({maali[0] + erox}, {maali[1] + eroy})")
